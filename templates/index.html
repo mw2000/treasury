@@ -23,13 +23,64 @@
             <div class="card shadow-lg">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">
-                        <i class="fas fa-upload"></i> Upload Label Image
+                        <i class="fas fa-clipboard-check"></i> Label Verification Form
                     </h4>
                 </div>
                 <div class="card-body">
                     <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <h5 class="text-primary">Product Information</h5>
+                            <p class="text-muted small">Enter the product details from your application form</p>
+                        </div>
+                        
                         <div class="mb-3">
-                            <label for="fileInput" class="form-label">Select Image File</label>
+                            <label for="brandName" class="form-label">Brand Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="brandName" name="brand_name" 
+                                   placeholder="e.g., Old Tom Distillery" required>
+                            <div class="form-text">
+                                The brand under which the product is sold
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="productType" class="form-label">Product Class/Type <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="productType" name="product_type" 
+                                   placeholder="e.g., Kentucky Straight Bourbon Whiskey, Vodka, IPA" required>
+                            <div class="form-text">
+                                The class or type of beverage (e.g., Bourbon, Vodka, IPA)
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="alcoholContent" class="form-label">Alcohol Content (ABV) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="alcoholContent" name="alcohol_content" 
+                                           placeholder="45" min="0" max="100" step="0.1" required>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text">
+                                    Alcohol by volume percentage
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="netContents" class="form-label">Net Contents</label>
+                                <input type="text" class="form-control" id="netContents" name="net_contents" 
+                                       placeholder="e.g., 750 mL, 12 fl oz">
+                                <div class="form-text">
+                                    Volume of the product (optional)
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5 class="text-primary mt-4">Label Image</h5>
+                            <p class="text-muted small">Upload an image of the alcohol label to verify</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="fileInput" class="form-label">Select Image File <span class="text-danger">*</span></label>
                             <input type="file" class="form-control" id="fileInput" name="file" 
                                    accept=".png,.jpg,.jpeg,.gif,.bmp,.tiff" required>
                             <div class="form-text">
@@ -39,12 +90,12 @@
                         
                         <div class="mb-3">
                             <label for="confidenceThreshold" class="form-label">
-                                Confidence Threshold: <span id="thresholdValue">0.3</span>
+                                OCR Confidence Threshold: <span id="thresholdValue">0.3</span>
                             </label>
                             <input type="range" class="form-range" id="confidenceThreshold" 
                                    name="confidence_threshold" min="0" max="1" step="0.1" value="0.3">
                             <div class="form-text">
-                                Minimum confidence level for text detection
+                                Minimum confidence level for text detection (advanced setting)
                             </div>
                         </div>
                         
@@ -54,67 +105,6 @@
                             </button>
                         </div>
                     </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Features Section -->
-    <div class="row mt-5">
-        <div class="col-12">
-            <h3 class="text-center mb-4">What We Verify</h3>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
-                <div class="card-body">
-                    <i class="fas fa-percentage fa-3x text-primary mb-3"></i>
-                    <h5 class="card-title">Alcohol Content</h5>
-                    <p class="card-text">Verify alcohol percentage (0.5% - 95% range)</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
-                <div class="card-body">
-                    <i class="fas fa-weight fa-3x text-success mb-3"></i>
-                    <h5 class="card-title">Volume Information</h5>
-                    <p class="card-text">Check volume compliance (50ml - 5L range)</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
-                <div class="card-body">
-                    <i class="fas fa-tag fa-3x text-warning mb-3"></i>
-                    <h5 class="card-title">Brand & Product</h5>
-                    <p class="card-text">Validate brand name and product type</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
-                <div class="card-body">
-                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
-                    <h5 class="card-title">Government Warnings</h5>
-                    <p class="card-text">Detect required warning text</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
-                <div class="card-body">
-                    <i class="fas fa-globe fa-3x text-info mb-3"></i>
-                    <h5 class="card-title">Country of Origin</h5>
-                    <p class="card-text">Verify manufacturing location</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
-                <div class="card-body">
-                    <i class="fas fa-eye fa-3x text-secondary mb-3"></i>
-                    <h5 class="card-title">Visual Analysis</h5>
-                    <p class="card-text">Highlighted text regions with confidence scores</p>
                 </div>
             </div>
         </div>
@@ -171,16 +161,13 @@
                 <h5 class="modal-title">
                     <i class="fas fa-chart-bar"></i> Verification Results
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" id="closeModalXBtn"></button>
             </div>
             <div class="modal-body" id="resultsContent">
                 <!-- Results will be populated here -->
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="window.location.href='{{ url_for('results') }}'">
-                    View Detailed Results
-                </button>
+                <button type="button" class="btn btn-secondary" id="closeModalBtn">Close</button>
             </div>
         </div>
     </div>
@@ -202,14 +189,40 @@ document.addEventListener('DOMContentLoaded', function() {
     const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
     const resultsModal = new bootstrap.Modal(document.getElementById('resultsModal'));
     
+    // Function to properly close modal and remove backdrop
+    function closeModal() {
+        resultsModal.hide();
+        // Remove any lingering backdrops
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+    }
+    
+    // Add close button handlers
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const closeModalXBtn = document.getElementById('closeModalXBtn');
+    closeModalBtn.addEventListener('click', closeModal);
+    closeModalXBtn.addEventListener('click', closeModal);
+    
+    let isProcessing = false; // Prevent double submission
+    
     uploadForm.addEventListener('submit', function(e) {
         e.preventDefault();
+        e.stopPropagation(); // Stop event from bubbling
+        
+        if (isProcessing) {
+            console.log('Already processing, ignoring duplicate submission');
+            return;
+        }
         
         const fileInput = document.getElementById('fileInput');
         if (!fileInput.files[0]) {
             alert('Please select a file to upload');
             return;
         }
+        
+        isProcessing = true; // Set flag
         
         // Show loading modal
         loadingModal.show();
@@ -222,6 +235,26 @@ document.addEventListener('DOMContentLoaded', function() {
         const formData = new FormData();
         formData.append('file', fileInput.files[0]);
         formData.append('confidence_threshold', thresholdSlider.value);
+        
+        // Get form field values
+        const brandName = document.getElementById('brandName').value.trim();
+        const productType = document.getElementById('productType').value.trim();
+        const alcoholContent = document.getElementById('alcoholContent').value.trim();
+        const netContents = document.getElementById('netContents').value.trim();
+        
+        // Append form data
+        formData.append('brand_name', brandName);
+        formData.append('product_type', productType);
+        formData.append('alcohol_content', alcoholContent);
+        formData.append('net_contents', netContents);
+        
+        // Debug log
+        console.log('Sending form data:', {
+            brand_name: brandName,
+            product_type: productType,
+            alcohol_content: alcoholContent,
+            net_contents: netContents
+        });
         
         // Send request
         fetch('/upload', {
@@ -248,6 +281,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Re-enable upload button
             uploadBtn.disabled = false;
             uploadBtn.innerHTML = '<i class="fas fa-search"></i> Verify Label';
+            isProcessing = false; // Reset flag
         });
     });
     
@@ -295,9 +329,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>
             
-            <div class="row">
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h6>Field-by-Field Verification</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Field</th>
+                                    <th>Expected (Form)</th>
+                                    <th>Found on Label</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="verificationTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
                 <div class="col-md-6">
-                    <h6>Extracted Text</h6>
+                    <h6>Extracted Text from Label</h6>
                     <div class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">
                         ${data.full_text || 'No text extracted'}
                     </div>
@@ -314,11 +368,28 @@ document.addEventListener('DOMContentLoaded', function() {
                             data.verification.warnings.map(warning => `<li>${warning}</li>`).join('') + 
                             '</ul></div>' : ''}
                         ${data.verification.issues.length === 0 && data.verification.warnings.length === 0 ? 
-                            '<div class="alert alert-success">No issues found!</div>' : ''}
+                            '<div class="alert alert-success">All fields match! Label is compliant.</div>' : ''}
                     </div>
                 </div>
             </div>
         `;
+        
+        // Populate verification table
+        const table = document.getElementById('verificationTable');
+        const verificationDetails = data.verification.field_comparisons || {};
+        
+        for (const [field, details] of Object.entries(verificationDetails)) {
+            const row = table.insertRow();
+            const statusIcon = details.match ? '<i class="fas fa-check-circle text-success"></i>' : '<i class="fas fa-times-circle text-danger"></i>';
+            const statusText = details.match ? '<span class="badge bg-success">Match</span>' : '<span class="badge bg-danger">Mismatch</span>';
+            
+            row.innerHTML = `
+                <td><strong>${field}</strong></td>
+                <td>${details.expected || 'N/A'}</td>
+                <td>${details.found || '<em>Not found</em>'}</td>
+                <td class="text-center">${statusIcon} ${statusText}</td>
+            `;
+        }
     }
 });
 </script>

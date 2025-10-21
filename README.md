@@ -1,23 +1,33 @@
 # 🍷 AI-Powered Alcohol Label Verification App
 
-A comprehensive Flask web application that uses advanced OCR and AI techniques to verify alcohol labels for regulatory compliance.
+A Flask web application that simulates the TTB (Alcohol and Tobacco Tax and Trade Bureau) label approval process. The app compares product information from an application form against text extracted from an alcohol label image using OCR technology.
 
 ## 🚀 Features
 
-- **Advanced OCR**: Combines EasyOCR and Tesseract for robust text extraction
-- **Compliance Verification**: Automated checking against alcohol labeling regulations
-- **Visual Analysis**: Highlighted text regions with confidence scores
-- **Interactive UI**: Modern web interface with Bootstrap styling and real-time processing
-- **Comprehensive Reports**: Detailed compliance status with issues and recommendations
+- **Form-Based Verification**: Input expected product details (Brand Name, Product Type, Alcohol Content, Net Contents)
+- **Advanced OCR**: Combines EasyOCR and Tesseract for robust text extraction from label images
+- **Field-by-Field Comparison**: Matches form data against extracted label text
+- **Visual Analysis**: Highlighted text regions with confidence scores on the label
+- **Interactive UI**: Modern web interface with Bootstrap styling
+- **Detailed Results**: Clear match/mismatch indicators for each field with checkmarks (✅/❌)
+- **Government Warning Detection**: Mandatory warning text verification
 
-## 📋 What We Verify
+## 📋 How It Works
 
-- ✅ **Alcohol Content**: Percentage verification (0.5% - 95% range)
-- ✅ **Volume Information**: Size compliance (50ml - 5L range)
-- ✅ **Brand Name**: Presence and format validation
-- ✅ **Product Type**: Identification of alcohol category
-- ✅ **Government Warnings**: Required warning text detection
-- ✅ **Country of Origin**: Manufacturing location verification
+1. **Enter Product Information**: Fill out the form with details from your TTB application
+   - Brand Name (e.g., "Old Tom Distillery")
+   - Product Class/Type (e.g., "Kentucky Straight Bourbon Whiskey")
+   - Alcohol Content (ABV %)
+   - Net Contents (e.g., "750 mL") - optional
+
+2. **Upload Label Image**: Select a clear image of the alcohol label
+
+3. **Get Verification Results**: The app will:
+   - Extract text from the label using OCR
+   - Compare each field from your form against the label
+   - Show field-by-field match/mismatch results
+   - Verify that government warnings are present
+   - Provide an overall compliance status
 
 ## 🛠️ Installation
 
@@ -64,72 +74,85 @@ Download from [GitHub releases](https://github.com/UB-Mannheim/tesseract/wiki)
 ### Start the Flask App
 
 ```bash
-python app.py
+uv run python main.py
 ```
 
-The application will open in your browser at `http://localhost:5000`
-
-### Alternative: Using UV
-
-```bash
-uv run python app.py
-```
+The application will open in your browser at `http://localhost:5001`
 
 ### Production Deployment
 
 For production deployment, you can use Gunicorn:
 
 ```bash
-uv run gunicorn -w 4 -b 0.0.0.0:5000 app:app
+uv run gunicorn -w 4 -b 0.0.0.0:5001 src.flask_app:app
 ```
 
 ## 📖 Usage
 
-1. **Upload Image**: Click "Browse files" and select an alcohol label image
-2. **Review Results**: Check the extracted text and verification results
-3. **Analyze Compliance**: Review the compliance status and any issues found
-4. **Visual Inspection**: Use the visualization to see detected text regions
+### Step-by-Step Guide
 
-### Supported Image Formats
+1. **Fill Out the Form**:
+   - Enter the **Brand Name** from your application (e.g., "Old Tom Distillery")
+   - Enter the **Product Class/Type** (e.g., "Kentucky Straight Bourbon Whiskey", "Vodka", "IPA")
+   - Enter the **Alcohol Content** as a percentage (e.g., "45")
+   - Optionally enter **Net Contents** (e.g., "750 mL", "12 fl oz")
 
-- JPG, JPEG
-- PNG
-- BMP
-- TIFF
-- Maximum file size: 10MB
+2. **Upload Label Image**:
+   - Click "Browse files" and select a clear image of the alcohol label
+   - Supported formats: JPG, JPEG, PNG, BMP, TIFF
+   - Maximum file size: 10MB
 
-### Settings
+3. **Submit for Verification**:
+   - Click "Verify Label" button
+   - Wait for OCR processing (typically 2-5 seconds)
 
-- **OCR Method**: Choose between Auto (both), EasyOCR only, or Tesseract only
-- **Confidence Threshold**: Adjust minimum confidence for text detection
-- **Debug Mode**: Enable to see detailed processing information
+4. **Review Results**:
+   - See field-by-field comparison table showing Expected vs Found
+   - Green checkmarks (✅) indicate matches
+   - Red X marks (❌) indicate mismatches
+   - Review any issues or warnings
+   - Check the visualized label with detected text regions
+
+### Example Test Case
+
+**Form Input:**
+- Brand Name: `Old Tom Distillery`
+- Product Type: `Kentucky Straight Bourbon Whiskey`
+- Alcohol Content: `45`
+- Net Contents: `750 mL`
+
+**Expected Result:** If the label image contains all matching information and includes "GOVERNMENT WARNING", all fields should show ✅ Match status.
+
+### Advanced Settings
+
+- **OCR Confidence Threshold**: Adjust minimum confidence level for text detection (default: 0.3)
+  - Lower values detect more text but may include false positives
+  - Higher values are more selective but may miss some text
 
 ## 🏗️ Project Structure
 
 ```
-alcohol-label-verifier/
-├── src/
-│   └── alcohol_label_verifier/
-│       ├── __init__.py
-│       ├── flask_app.py        # Main Flask application
-│       ├── ocr_engine.py       # OCR text extraction
-│       ├── label_verifier.py   # Compliance verification logic
-│       └── image_processor.py  # Image preprocessing utilities
+treasury/
+├── main.py                     # Application entry point
+├── src/                        # Source code directory
+│   ├── __init__.py
+│   ├── flask_app.py            # Main Flask application
+│   ├── ocr_engine.py           # OCR text extraction
+│   ├── label_verifier.py       # Compliance verification logic
+│   └── image_processor.py      # Image preprocessing utilities
 ├── templates/                  # HTML templates
 │   ├── base.html
 │   ├── index.html
-│   ├── results.html
 │   ├── 404.html
 │   └── 500.html
 ├── static/                     # Static files
 │   ├── css/
 │   │   └── style.css
-│   ├── js/
-│   │   └── main.js
-│   └── uploads/               # Uploaded images
-├── app.py                     # Application entry point
-├── pyproject.toml            # Project configuration
-└── README.md                 # This file
+│   └── js/
+│       └── main.js
+├── pyproject.toml             # Project configuration
+├── uv.lock                    # UV lock file
+└── README.md                  # This file
 ```
 
 ## 🔧 Technical Details
@@ -144,33 +167,33 @@ The application uses a dual OCR approach:
 
 ### Image Processing
 
-- **Preprocessing**: Contrast enhancement, denoising, and sharpening
+- **Preprocessing**: Contrast enhancement (CLAHE), denoising (fastNlMeans)
 - **Text Detection**: Morphological operations to identify text regions
-- **Adaptive Thresholding**: Optimized binarization for better OCR results
+- **Adaptive Thresholding**: Optimized binarization for OCR
 
-### Compliance Rules
+### Verification Logic
 
-The verifier checks against standard alcohol labeling regulations:
+The app compares form inputs against label text:
 
-- Minimum alcohol content: 0.5%
-- Maximum alcohol content: 95%
-- Volume range: 50ml - 5L
-- Required government warnings
-- Brand name presence
+1. **Text Extraction**: Uses EasyOCR and Tesseract to extract all text from the label
+2. **Field Matching**: Compares each form field against extracted text using:
+   - Case-insensitive matching
+   - Fuzzy matching for minor OCR errors
+   - Pattern matching for percentages and volumes
+3. **Government Warning Check**: Searches for required warning keywords
+4. **Result Reporting**: Generates field-by-field match/mismatch report
 
-## 🧪 Testing
+### Matching Tolerance
 
-Run the test suite:
-
-```bash
-uv run pytest
-```
+- **Brand/Product Names**: Case-insensitive, allows partial matches
+- **Alcohol Content**: ±0.5% tolerance for OCR errors
+- **Net Contents**: Flexible unit matching (ml, mL, fl oz, etc.)
+- **Government Warning**: Must find "GOVERNMENT WARNING" or related phrases
 
 ## 📊 Performance
 
 - **Processing Time**: Typically 2-5 seconds per image
 - **Accuracy**: 85-95% text extraction accuracy depending on image quality
-- **Memory Usage**: ~200-500MB depending on image size
 
 ## 🐛 Troubleshooting
 
@@ -180,40 +203,12 @@ uv run pytest
 2. **Low OCR accuracy**: Try different image preprocessing or upload higher quality images
 3. **Memory issues**: Reduce image size or use smaller images
 
-### Debug Mode
+### Implementation Notes
 
-Enable debug mode in the sidebar to see:
-- All OCR results (including low confidence)
-- Preprocessed images
-- Detailed processing information
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- **EasyOCR**: For advanced deep learning OCR capabilities
-- **Tesseract**: For robust traditional OCR functionality
-- **Flask**: For the lightweight and flexible web framework
-- **Bootstrap**: For the responsive and modern UI components
-- **OpenCV**: For comprehensive image processing tools
-
-## 📞 Support
-
-For issues and questions:
-1. Check the troubleshooting section
-2. Enable debug mode for detailed information
-3. Create an issue with sample images and error details
-
----
-
-**Note**: This application is designed for educational and demonstration purposes. For production use in regulatory compliance, please consult with legal experts and validate results with official compliance tools.
+- **Matching Logic**: Uses case-insensitive comparison with fuzzy matching to handle minor OCR errors
+- **Government Warning**: Searches for "GOVERNMENT WARNING", "Surgeon General", "pregnant", "drinking and driving" keywords
+- **Assumptions**: 
+  - Text must be clearly visible on label for accurate OCR
+  - ±0.5% tolerance allowed for alcohol content due to OCR uncertainty
+  - Partial matches accepted for brand names to handle formatting differences
+  

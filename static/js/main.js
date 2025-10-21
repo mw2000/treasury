@@ -51,11 +51,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Form submission handling
-    const uploadForm = document.getElementById('uploadForm');
-    if (uploadForm) {
-        uploadForm.addEventListener('submit', handleFormSubmission);
-    }
+    // Form submission handling is now in index.html inline script
+    // (removed to prevent duplicate event listeners)
 
     // Auto-dismiss alerts
     setTimeout(function() {

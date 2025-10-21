@@ -3,11 +3,8 @@
 import os
 import base64
 import io
-import json
 import logging
-import time
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
-from werkzeug.utils import secure_filename
+from flask import Flask, render_template, request, jsonify
 import numpy as np
 from PIL import Image
 import cv2
@@ -20,17 +17,17 @@ from image_processor import ImageProcessor
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Initialize Flask app
-app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
+# Get the parent directory (project root)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Initialize Flask app with correct template and static folders
+app = Flask(__name__,
+            template_folder=os.path.join(BASE_DIR, 'templates'),
+            static_folder=os.path.join(BASE_DIR, 'static'))
 
 # Configuration
-UPLOAD_FOLDER = 'static/uploads'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'bmp', 'tiff'}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
-
-# Create upload directory
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Initialize components
 ocr_engine = OCREngine()
@@ -95,24 +92,14 @@ def upload_file():
         if file_size > MAX_FILE_SIZE:
             return jsonify({'error': 'File too large. Maximum size is 10MB.'}), 400
         
-        # Read image
+        # Read image directly into memory
         image_bytes = file.read()
         image = image_processor.load_image_from_bytes(image_bytes)
         
         if image is None:
             return jsonify({'error': 'Could not load image'}), 400
         
-        # Save original image for display
-        filename = secure_filename(file.filename)
-        timestamp = str(int(time.time()))
-        unique_filename = f"{timestamp}_{filename}"
-        file_path = os.path.join(UPLOAD_FOLDER, unique_filename)
-        
-        # Save file
-        with open(file_path, 'wb') as f:
-            f.write(image_bytes)
-        
-        # Process image
+        # Process image (no need to save to disk)
         logger.info("Processing image...")
         
         # Extract text using OCR
@@ -128,8 +115,20 @@ def upload_file():
         # Get full text
         full_text = ocr_engine.get_full_text(filtered_results)
         
-        # Verify label compliance
-        verification_result = verifier.verify_label(full_text, filtered_results)
+        # Get form data for comparison
+        form_data = {
+            'brand_name': request.form.get('brand_name', '').strip(),
+            'product_type': request.form.get('product_type', '').strip(),
+            'alcohol_content': request.form.get('alcohol_content', '').strip(),
+            'net_contents': request.form.get('net_contents', '').strip()
+        }
+        
+        # Debug: Log form data
+        logger.info(f"Form data received: {form_data}")
+        logger.info(f"All form keys: {list(request.form.keys())}")
+        
+        # Verify label compliance by comparing form data vs label
+        verification_result = verifier.verify_label(full_text, filtered_results, form_data)
         
         # Create visualization
         vis_image = image_processor.create_visualization(image, filtered_results)
@@ -150,9 +149,10 @@ def upload_file():
                 'issues': [str(issue) for issue in verification_result.issues],
                 'warnings': [str(warning) for warning in verification_result.warnings],
                 'extracted_info': {str(k): str(v) for k, v in verification_result.extracted_info.items()},
-                'confidence_score': float(verification_result.confidence_score)
+                'confidence_score': float(verification_result.confidence_score),
+                'field_comparisons': verification_result.field_comparisons or {}
             },
-            'file_path': str(file_path)
+            'form_data': form_data
         }
         
         return jsonify(response_data)
@@ -166,12 +166,6 @@ def upload_file():
 def api_process():
     """API endpoint for processing images."""
     return upload_file()
-
-
-@app.route('/results')
-def results():
-    """Results page."""
-    return render_template('results.html')
 
 
 @app.errorhandler(413)
