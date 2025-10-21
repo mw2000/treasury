@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AI-Powered Alcohol Label Verification{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-wine-bottle text-primary"></i>
+                AI-Powered Alcohol Label Verification
+            </h1>
+            <p class="lead text-muted">
+                Upload an alcohol label image to verify compliance with regulations
+            </p>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-upload"></i> Upload Label Image
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="fileInput" class="form-label">Select Image File</label>
+                            <input type="file" class="form-control" id="fileInput" name="file" 
+                                   accept=".png,.jpg,.jpeg,.gif,.bmp,.tiff" required>
+                            <div class="form-text">
+                                Supported formats: PNG, JPG, JPEG, GIF, BMP, TIFF (Max: 10MB)
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confidenceThreshold" class="form-label">
+                                Confidence Threshold: <span id="thresholdValue">0.3</span>
+                            </label>
+                            <input type="range" class="form-range" id="confidenceThreshold" 
+                                   name="confidence_threshold" min="0" max="1" step="0.1" value="0.3">
+                            <div class="form-text">
+                                Minimum confidence level for text detection
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                                <i class="fas fa-search"></i> Verify Label
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="text-center mb-4">What We Verify</h3>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-percentage fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Alcohol Content</h5>
+                    <p class="card-text">Verify alcohol percentage (0.5% - 95% range)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-weight fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Volume Information</h5>
+                    <p class="card-text">Check volume compliance (50ml - 5L range)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-tag fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Brand & Product</h5>
+                    <p class="card-text">Validate brand name and product type</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="card-title">Government Warnings</h5>
+                    <p class="card-text">Detect required warning text</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-globe fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Country of Origin</h5>
+                    <p class="card-text">Verify manufacturing location</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-eye fa-3x text-secondary mb-3"></i>
+                    <h5 class="card-title">Visual Analysis</h5>
+                    <p class="card-text">Highlighted text regions with confidence scores</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="fas fa-info-circle"></i> How It Works
+                    </h4>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-upload text-primary"></i> 1. Upload Image</h6>
+                            <p>Upload a clear image of an alcohol label</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-brain text-success"></i> 2. AI Processing</h6>
+                            <p>Our AI extracts text and analyzes compliance</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-chart-bar text-warning"></i> 3. Get Results</h6>
+                            <p>Review detailed compliance report</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Processing Image...</h5>
+                <p class="text-muted">Please wait while we analyze your alcohol label</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal fade" id="resultsModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar"></i> Verification Results
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="resultsContent">
+                <!-- Results will be populated here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="window.location.href='{{ url_for('results') }}'">
+                    View Detailed Results
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const thresholdSlider = document.getElementById('confidenceThreshold');
+    const thresholdValue = document.getElementById('thresholdValue');
+    
+    thresholdSlider.addEventListener('input', function() {
+        thresholdValue.textContent = this.value;
+    });
+    
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    const resultsModal = new bootstrap.Modal(document.getElementById('resultsModal'));
+    
+    uploadForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const fileInput = document.getElementById('fileInput');
+        if (!fileInput.files[0]) {
+            alert('Please select a file to upload');
+            return;
+        }
+        
+        // Show loading modal
+        loadingModal.show();
+        
+        // Disable upload button
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        
+        // Create FormData
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('confidence_threshold', thresholdSlider.value);
+        
+        // Send request
+        fetch('/upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingModal.hide();
+            
+            if (data.success) {
+                displayResults(data);
+                resultsModal.show();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            loadingModal.hide();
+            console.error('Error:', error);
+            alert('An error occurred while processing the image');
+        })
+        .finally(() => {
+            // Re-enable upload button
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="fas fa-search"></i> Verify Label';
+        });
+    });
+    
+    function displayResults(data) {
+        const resultsContent = document.getElementById('resultsContent');
+        
+        // Determine status color and icon
+        let statusClass, statusIcon;
+        switch(data.verification.status) {
+            case 'Compliant':
+                statusClass = 'success';
+                statusIcon = 'check-circle';
+                break;
+            case 'Non-Compliant':
+                statusClass = 'danger';
+                statusIcon = 'times-circle';
+                break;
+            case 'Warning':
+                statusClass = 'warning';
+                statusIcon = 'exclamation-triangle';
+                break;
+            default:
+                statusClass = 'secondary';
+                statusIcon = 'question-circle';
+        }
+        
+        resultsContent.innerHTML = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Original Image</h6>
+                    <img src="${data.original_image}" class="img-fluid rounded" alt="Original Image">
+                </div>
+                <div class="col-md-6">
+                    <h6>Text Detection</h6>
+                    <img src="${data.visualization_image || data.original_image}" class="img-fluid rounded" alt="Text Detection">
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="alert alert-${statusClass}">
+                        <h5><i class="fas fa-${statusIcon}"></i> Status: ${data.verification.status}</h5>
+                        <p class="mb-0">Confidence Score: ${(data.verification.confidence_score * 100).toFixed(1)}%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Extracted Text</h6>
+                    <div class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">
+                        ${data.full_text || 'No text extracted'}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h6>Issues & Warnings</h6>
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        ${data.verification.issues.length > 0 ? 
+                            '<div class="alert alert-danger"><strong>Issues:</strong><ul>' + 
+                            data.verification.issues.map(issue => `<li>${issue}</li>`).join('') + 
+                            '</ul></div>' : ''}
+                        ${data.verification.warnings.length > 0 ? 
+                            '<div class="alert alert-warning"><strong>Warnings:</strong><ul>' + 
+                            data.verification.warnings.map(warning => `<li>${warning}</li>`).join('') + 
+                            '</ul></div>' : ''}
+                        ${data.verification.issues.length === 0 && data.verification.warnings.length === 0 ? 
+                            '<div class="alert alert-success">No issues found!</div>' : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}
